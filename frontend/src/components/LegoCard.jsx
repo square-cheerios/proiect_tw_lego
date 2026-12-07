@@ -65,7 +65,7 @@ export default function LegoCard({ set, onToggle, onDelete }) {
             {/* Product information */}
             <div className={styles.itemInfo}>
                 <span className={styles.category}>
-                    {set.category}
+                    {set.category_name ?? (set.category || "No category")}
                 </span>
 
                 {/* Stage 7: item-title */}

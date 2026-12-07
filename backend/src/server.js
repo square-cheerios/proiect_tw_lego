@@ -1,23 +1,15 @@
-
+import "dotenv/config";
 import app from "./app.js";
+import { pool } from "./db.js";
 
 const PORT = Number(process.env.PORT) || 3001;
-
-// =========================================
-// BRICKSTORE - STAGE 9
-// Start Express server
-// =========================================
-
+try {
+    await pool.query("SELECT 1");
+    console.log("Connected to MariaDB");
+} catch (error) {
+    console.error("Could not connect to MariaDB:", error.message);
+    process.exit(1);
+}
 app.listen(PORT, () => {
-    console.log(
-        `BrickStore API running at http://localhost:${PORT}`
-    );
-
-    console.log(
-        `Health check: http://localhost:${PORT}/health`
-    );
-
-    console.log(
-        `Inventory: http://localhost:${PORT}/legoSets`
-    );
+    console.log(`BrickStore API running at http://localhost:${PORT}`);
 });

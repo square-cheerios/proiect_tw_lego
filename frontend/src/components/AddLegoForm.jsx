@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import styles from "./AddLegoForm.module.css";
 
 // =====================================================
-// BRICKSTORE - STAGE 8
+// BRICKSTORE - STAGE 10
 // Controlled form with validation, API submission
 // and component-scoped CSS Modules
 // =====================================================
@@ -11,7 +11,7 @@ import styles from "./AddLegoForm.module.css";
 const INITIAL_FORM = {
     name: "",
     setNumber: "",
-    category: "",
+    category_id: "",
     pieces: "",
     price: "",
     condition: "new",
@@ -20,8 +20,17 @@ const INITIAL_FORM = {
     description: ""
 };
 
-export default function AddLegoForm({ onAdd, existingSets }) {
-    const [form, setForm] = useState({ ...INITIAL_FORM });
+export default function AddLegoForm({ onAdd, onSubmit = onAdd, existingSets = [], categories = [], initial = null, onCancel }) {
+    const [form, setForm] = useState(() => initial ? {
+        ...INITIAL_FORM,
+        ...initial,
+        category_id: initial.category_id == null ? "" : String(initial.category_id),
+        setNumber: String(initial.setNumber),
+        pieces: String(initial.pieces),
+        price: initial.price == null ? "" : String(initial.price),
+        image: initial.image ?? "",
+        description: initial.description ?? ""
+    } : { ...INITIAL_FORM });
     const [formError, setFormError] = useState("");
     const [invalidField, setInvalidField] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,7 +55,6 @@ export default function AddLegoForm({ onAdd, existingSets }) {
     function validateForm() {
         const name = form.name.trim();
         const setNumber = form.setNumber.trim();
-        const category = form.category.trim();
         const pieces = Number(form.pieces);
         const price = form.price.trim() === ""
             ? null
@@ -68,10 +76,6 @@ export default function AddLegoForm({ onAdd, existingSets }) {
             return ["setNumber", "Set number must contain only digits."];
         }
 
-        if (!category) {
-            return ["category", "Category is required."];
-        }
-
         if (
             form.pieces.trim() === "" ||
             !Number.isInteger(pieces) ||
@@ -89,7 +93,7 @@ export default function AddLegoForm({ onAdd, existingSets }) {
 
         if (
             existingSets.some(
-                (set) => String(set.setNumber) === setNumber
+                (set) => String(set.setNumber) === setNumber && String(set.id) !== String(initial?.id)
             )
         ) {
             return ["setNumber", "This LEGO set number already exists."];
@@ -127,7 +131,7 @@ export default function AddLegoForm({ onAdd, existingSets }) {
         const newSet = {
             name: form.name.trim(),
             setNumber,
-            category: form.category.trim(),
+            category_id: form.category_id === "" ? null : Number(form.category_id),
             pieces: Number(form.pieces),
             price: form.price.trim() === ""
                 ? null
@@ -136,7 +140,9 @@ export default function AddLegoForm({ onAdd, existingSets }) {
             condition: form.condition,
             available: form.available,
             image,
-            images: image ? [image] : [],
+            images: initial && image === (initial.image ?? "")
+                ? (initial.images ?? [])
+                : image ? [image, ...(initial?.images ?? []).filter((url) => url !== initial?.image && url !== image)] : [],
             description: form.description.trim(),
             instructionsUrl:
                 `https://www.lego.com/en-us/service/buildinginstructions/${setNumber}`
@@ -144,10 +150,10 @@ export default function AddLegoForm({ onAdd, existingSets }) {
 
         try {
             // InventoryPage.jsx sends the POST request
-            await onAdd(newSet);
+            await onSubmit(newSet);
 
             // Clear the form only after successful saving
-            setForm({ ...INITIAL_FORM });
+            if (!initial) setForm({ ...INITIAL_FORM });
         } catch (error) {
             // Keep the entered values when saving fails
             setFormError(error.message);
@@ -164,7 +170,7 @@ export default function AddLegoForm({ onAdd, existingSets }) {
             noValidate
             data-testid="form"
         >
-            <h3>Add a New LEGO Set</h3>
+            <h3>{initial ? "Edit LEGO Set" : "Add a New LEGO Set"}</h3>
 
             <div className={styles.formGrid}>
 
@@ -194,15 +200,20 @@ export default function AddLegoForm({ onAdd, existingSets }) {
                 </label>
 
                 <label>
-                    Category *
-                    <input
-                        name="category"
-                        value={form.category}
+                    Category
+                    <select
+                        name="category_id"
+                        value={form.category_id}
                         onChange={handleChange}
-                        placeholder="e.g. Icons"
-                        aria-invalid={invalidField === "category"}
-                        data-testid="form-category"
-                    />
+                        data-testid="form-category_id"
+                    >
+                        <option value="">No category</option>
+                        {categories.map((category) => (
+                            <option key={category.id} value={category.id}>
+                                {category.name ?? category.nume}
+                            </option>
+                        ))}
+                    </select>
                 </label>
 
                 <label>
@@ -302,8 +313,11 @@ export default function AddLegoForm({ onAdd, existingSets }) {
             >
                 {isSubmitting
                     ? "Saving..."
-                    : "+ Add to Inventory"}
+                    : initial ? "Save changes" : "+ Add to Inventory"}
             </button>
+            {onCancel && (
+                <button type="button" className={styles.cancelButton} disabled={isSubmitting} onClick={onCancel}>Cancel</button>
+            )}
         </form>
     );
 }

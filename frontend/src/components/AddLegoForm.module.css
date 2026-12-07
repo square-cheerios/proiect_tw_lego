@@ -261,3 +261,6 @@
         transition: none;
     }
 }
+
+.cancelButton { align-self: flex-end; padding: 10px 24px; border: 1px solid #c4b5fd; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.cancelButton:hover { background: rgba(196,181,253,.18); }

@@ -83,3 +83,6 @@ export function deleteLegoSet(id) {
         method: "DELETE"
     });
 }
+export function fetchCategories() {
+    return request("/categories");
+}

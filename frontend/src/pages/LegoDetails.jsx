@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchLegoSet } from "../api.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { fetchLegoSet, fetchCategories, updateLegoSet, deleteLegoSet } from "../api.js";
+import AddLegoForm from "../components/AddLegoForm.jsx";
 import styles from "./LegoDetails.module.css";
 
 const CONDITION_LABELS = {
@@ -12,6 +13,7 @@ const CONDITION_LABELS = {
 export default function LegoDetails() {
     const { id } = useParams();
     const [legoSet, setLegoSet] = useState(null);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -21,9 +23,10 @@ export default function LegoDetails() {
         // Each URL ID requests its own product from the API.
         async function loadProduct() {
             try {
-                const data = await fetchLegoSet(id);
+                const [data, categoryData] = await Promise.all([fetchLegoSet(id), fetchCategories()]);
                 if (!ignore) {
                     setLegoSet(data);
+                    setCategories(categoryData);
                     setError(null);
                 }
             } catch (err) {
@@ -62,10 +65,36 @@ export default function LegoDetails() {
         );
     }
 
-    return <LegoProduct key={id} legoSet={legoSet} />;
+    return <LegoProduct key={id} legoSet={legoSet} categories={categories} onSaved={setLegoSet} />;
 }
 
-function LegoProduct({ legoSet }) {
+function LegoProduct({ legoSet, categories, onSaved }) {
+    const navigate = useNavigate();
+    const [editing, setEditing] = useState(false);
+    const [actionError, setActionError] = useState("");
+    const [deleting, setDeleting] = useState(false);
+
+    async function handleSave(changes) {
+        const updated = await updateLegoSet(legoSet.id, changes);
+        onSaved(updated);
+        setActiveImage(0);
+        setFailedImages([]);
+        setEditing(false);
+    }
+
+    async function handleDelete() {
+        if (!window.confirm(`Delete ${legoSet.name}?`)) return;
+        setDeleting(true);
+        setActionError("");
+        try {
+            await deleteLegoSet(legoSet.id);
+            navigate("/");
+        } catch (err) {
+            setActionError(err.message);
+            setDeleting(false);
+        }
+    }
+
     const images = [
         ...new Set(
             [legoSet.image, ...(legoSet.images || [])].filter(Boolean)
@@ -146,6 +175,9 @@ useEffect(() => {
                     ← Back to Inventory
                 </Link>
 
+                {editing ? (
+                    <AddLegoForm initial={legoSet} categories={categories} onSubmit={handleSave} onCancel={() => setEditing(false)} />
+                ) : (
                 <div className={styles.legoProductLayout}>
 
                     {/* PRODUCT GALLERY */}
@@ -224,7 +256,7 @@ useEffect(() => {
                     <div className={styles.legoProductInfo}>
 
                         <span className={styles.legoCategory}>
-                            {legoSet.category}
+                            {legoSet.category_name ?? (legoSet.category || "No category")}
                         </span>
 
                         <h2 data-testid="detail-title">{legoSet.name}</h2>
@@ -241,8 +273,8 @@ useEffect(() => {
 
                         <span className={
                             legoSet.available
-                                ? `${styles.productStock} ${styles.inStock}`
-                                : `${styles.productStock} ${styles.outOfStock}`
+                                ? `${styles.productStock} ${styles["in-stock"]}`
+                                : `${styles.productStock} ${styles["out-of-stock"]}`
                         }>
                             {legoSet.available
                                 ? "● In stock"
@@ -267,7 +299,7 @@ useEffect(() => {
 
                             <div>
                                 <span>Category</span>
-                                <strong>{legoSet.category}</strong>
+                                <strong>{legoSet.category_name ?? (legoSet.category || "No category")}</strong>
                             </div>
 
                             <div>
@@ -294,8 +326,15 @@ useEffect(() => {
                                 View Building Instructions ↗
                             </a>
                         )}
+                        {legoSet.created_at && <p className={styles.createdAt}>Created: {new Date(legoSet.created_at).toLocaleString()}</p>}
+                        {actionError && <p className="error" data-testid="error" role="alert">{actionError}</p>}
+                        <div className={styles.detailActions}>
+                            <button type="button" className={styles.editButton} data-testid="detail-edit" disabled={deleting} onClick={() => { setActionError(""); setLightboxOpen(false); setEditing(true); }}>Edit</button>
+                            <button type="button" className={styles.deleteButton} data-testid="detail-delete" disabled={deleting} onClick={handleDelete}>{deleting ? "Deleting..." : "Delete"}</button>
+                        </div>
                     </div>
                 </div>
+                )}
             </section>
 
             {/* FULLSCREEN LIGHTBOX */}

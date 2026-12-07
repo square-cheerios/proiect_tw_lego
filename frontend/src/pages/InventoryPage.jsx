@@ -9,6 +9,7 @@ import styles from "./InventoryPage.module.css";
 
 import {
   fetchLegoSets,
+  fetchCategories,
   createLegoSet,
   updateLegoSet,
   deleteLegoSet,
@@ -16,6 +17,7 @@ import {
 
 export default function InventoryPage() {
   const [legoSets, setLegoSets] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -33,10 +35,11 @@ export default function InventoryPage() {
 
     async function loadLegoSets() {
       try {
-        const data = await fetchLegoSets();
+        const [data, categoryData] = await Promise.all([fetchLegoSets(), fetchCategories()]);
 
         if (!ignore) {
           setLegoSets(data);
+          setCategories(categoryData);
           setLoadError(null);
         }
       } catch (err) {
@@ -70,7 +73,7 @@ export default function InventoryPage() {
 
     return (
       set.name.toLowerCase().includes(query) ||
-      set.category.toLowerCase().includes(query) ||
+      (set.category ?? "").toLowerCase().includes(query) ||
       String(set.setNumber).includes(query)
     );
   });
@@ -175,7 +178,8 @@ export default function InventoryPage() {
         {/* Add LEGO form */}
         {showAddForm && (
           <AddLegoForm
-            onAdd={handleAdd}
+            onSubmit={handleAdd}
+            categories={categories}
             existingSets={legoSets}
           />
         )}
@@ -210,7 +214,7 @@ export default function InventoryPage() {
           >
             Could not load LEGO sets: {loadError}.
             Is the API running? Start it with{" "}
-            <code>npm run api</code>.
+            <code>npm run dev in backend/</code>.
           </p>
         )}
 
