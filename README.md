@@ -634,3 +634,110 @@ Data is currently stored in the backend's memory. Changes survive browser refres
 | S9-R5 | CORS is configured correctly | [app.js](https://github.com/square-cheerios/proiect_tw_lego/blob/38363de0ba56ea7007dceb62b530981f7a8bcca3/backend/src/app.js) | Check the CORS response header and browser console |
 | S9-R6 | README and Stage 9 AI log updated | [README.md](https://github.com/square-cheerios/proiect_tw_lego/blob/38363de0ba56ea7007dceb62b530981f7a8bcca3/README.md), [etapa-09.md](https://github.com/square-cheerios/proiect_tw_lego/blob/38363de0ba56ea7007dceb62b530981f7a8bcca3/ai-log/etapa-09.md) | Read the documentation |
 | S9-R7 | Stage 9 implementation committed and pushed | [Stage 9 commit](https://github.com/square-cheerios/proiect_tw_lego/commit/38363de0ba56ea7007dceb62b530981f7a8bcca3) | Inspect the GitHub commit history |
+
+## Stage 10: MariaDB and full CRUD
+
+BrickStore now uses a persistent MariaDB database running in a Docker container, replacing the previous in-memory storage.
+
+### Implemented features
+
+- MariaDB 11.4 running through Docker Compose.
+- Persistent storage using Docker volumes.
+- Three relational tables: users, categories and legoSets.
+- Primary and foreign keys, ENUM and BOOLEAN fields.
+- Initial inventory containing twelve LEGO sets.
+- Database connection pool using mysql2 and dotenv.
+- Parameterized SQL queries.
+- LEFT JOIN queries for retrieving category names.
+- Dynamic category selection.
+- Reusable form for adding and editing LEGO sets.
+- Full CRUD functionality.
+- Edit and Delete actions on the product detail page.
+- Server-side validation and foreign key error handling.
+- Preservation of the existing design, image gallery and dark mode.
+- Updated automated testing configuration.
+
+### How to run
+
+Terminal 1 — Database (repository root):
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d
+docker compose ps
+```
+
+Wait until the database container is healthy.
+
+Terminal 2 — Backend:
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+npm ci
+npm run dev
+```
+
+Terminal 3 — Frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+The environment files only need to be created during the initial setup. Database credentials must match in both files.
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3001
+- MariaDB: localhost:3306
+
+### Testing results
+
+- Full CRUD operations: passed.
+- Category selection and display: passed.
+- Persistence after backend restart: passed.
+- Persistence after container restart: passed.
+- Foreign key validation: passed.
+- SQL injection protection: passed.
+- Database reset: passed.
+- ESLint: 0 errors and 0 warnings.
+- Vite production build: successful (740 ms, 43 modules transformed).
+
+### Database reset
+
+```powershell
+docker compose down -v
+docker compose up -d
+docker compose ps
+```
+
+This operation deletes all database changes and restores the twelve original LEGO sets from database/schema.sql. The backend must be restarted after the database becomes healthy.
+
+### Project Status
+
+- [x] Stage 1: Static HTML/CSS mockup
+- [x] Stage 2: JavaScript data logic
+- [x] Stage 3: Vite and React initialization
+- [x] Stage 4: React components
+- [x] Stage 5: React state and interactive inventory
+- [x] Stage 6: Mock REST API
+- [x] Stage 7: Form and validation
+- [x] Stage 8: Routing and detail page
+- [x] Stage 9: Own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: Authentication with JWT
+
+### Stage 10 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | Three tables with primary and foreign keys | [schema.sql](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/database/schema.sql) | Inspect the database schema |
+| S10-R2 | Data survives server and container restart | [docker-compose.yml](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/docker-compose.yml), [db.js](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/backend/src/db.js) | Add a LEGO set, restart both services and refresh |
+| S10-R3 | List shows category names via LEFT JOIN | [legoSets.js](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/backend/src/routes/legoSets.js), [LegoCard.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/frontend/src/components/LegoCard.jsx) | Open inventory and inspect categories |
+| S10-R4 | Add, edit, toggle and delete from the UI | [AddLegoForm.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/frontend/src/components/AddLegoForm.jsx), [InventoryPage.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/frontend/src/pages/InventoryPage.jsx), [LegoDetails.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/frontend/src/pages/LegoDetails.jsx) | Test all CRUD operations |
+| S10-R5 | Parameterized SQL queries prevent SQL injection | [legoSets.js](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/backend/src/routes/legoSets.js) | Inspect SQL parameters and test SQL injection input |
+| S10-R6 | Environment credentials are excluded from Git; application uses a non-root database user | [.gitignore](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/.gitignore), [.env.example](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/backend/.env.example) | Inspect repository files and database configuration |
+| S10-R7 | Docker Compose starts and resets the database | [docker-compose.yml](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/docker-compose.yml), [schema.sql](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/database/schema.sql) | Run docker compose down -v and docker compose up -d |
+| S10-R8 | README Stage 10 section and AI log | [README.md](https://github.com/square-cheerios/proiect_tw_lego/blob/main/README.md#stage-10-mariadb-and-full-crud), [etapa-10.md](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/ai-log/etapa-10.md) | Read the documentation |
+| S10-R9 | Stage 10 implementation committed and pushed | [Stage 10 commit](https://github.com/square-cheerios/proiect_tw_lego/commit/79e5e14285e247e4e6fc17a01d445469d48b41bc) | Inspect GitHub commit history |
