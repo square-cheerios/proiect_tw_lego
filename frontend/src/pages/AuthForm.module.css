@@ -1,0 +1,17 @@
+/* Stage 11 — BrickStore authentication */
+.wrap { max-width: 480px; margin: 24px auto; padding: clamp(24px, 5vw, 42px); border-radius: 24px; }
+.eyebrow { font-size: .75rem; letter-spacing: .12em; font-weight: 750; color: var(--muted); }
+.wrap h2 { margin: 8px 0; font-size: 2rem; letter-spacing: -.04em; }
+.subtitle, .alt, .demo { color: var(--muted); line-height: 1.6; }
+.form { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; }
+.form label { display: flex; flex-direction: column; gap: 8px; font-size: .9rem; font-weight: 650; }
+.form input { box-sizing: border-box; width: 100%; padding: 13px 15px; border: 1px solid rgba(170,150,190,.4); border-radius: 13px; background: rgba(255,255,255,.8); color: #31243d; font: inherit; }
+.form input:focus { outline: 2px solid #c084fc; outline-offset: 2px; }
+.form button { padding: 14px; border: 0; border-radius: 999px; background: linear-gradient(120deg,#f9a8d4,#c4b5fd,#a7f3d0); color: #31243d; font: inherit; font-weight: 800; cursor: pointer; }
+.form button:disabled { opacity: .6; cursor: wait; }
+.error { color: #be185d; background: rgba(244,114,182,.12); border-radius: 12px; padding: 12px; margin: 0; }
+.alt { margin-top: 22px; text-align: center; }
+.alt a { color: inherit; font-weight: 750; }
+.demo { font-size: .83rem; border-top: 1px solid rgba(196,181,253,.35); padding-top: 14px; overflow-wrap: anywhere; }
+:global(:root[data-theme="dark"]) .form input { background: rgba(24,21,35,.75); color: #f3edf8; }
+:global(:root[data-theme="dark"]) .error { color: #f9a8d4; }

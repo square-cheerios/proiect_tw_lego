@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function getInitialTheme() {
@@ -11,6 +12,9 @@ function getInitialTheme() {
 }
 
 export default function Layout() {
+  const { user, logout, checking } = useAuth();
+  const navigate = useNavigate();
+  function handleLogout() { logout(); navigate("/login", { replace: true }); }
   const [theme, setTheme] = useState(getInitialTheme);
 
   function handleThemeToggle() {
@@ -58,8 +62,15 @@ export default function Layout() {
             Manage your LEGO store inventory
           </p>
           <nav className={styles["app-navigation"]} data-testid="nav" aria-label="Main navigation">
-            <NavLink to="/" end className={navClass}>Inventory</NavLink>
+            {user && <NavLink to="/" end className={navClass}>Inventory</NavLink>}
             <NavLink to="/despre" className={navClass}>About</NavLink>
+            {!checking && (user ? <>
+              <span className={styles.user}>{user.nume}</span>
+              <button type="button" className={styles.logout} onClick={handleLogout} data-testid="logout">Logout</button>
+            </> : <>
+              <NavLink to="/login" className={navClass}>Login</NavLink>
+              <NavLink to="/register" className={navClass}>Register</NavLink>
+            </>)}
           </nav>
         </div>
       </header>

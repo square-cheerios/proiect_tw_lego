@@ -1,6 +1,9 @@
 
 import { Routes, Route } from "react-router-dom";
 
+import ProtectedRoute from "./auth/ProtectedRoute.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import Layout from "./components/Layout.jsx";
 
 import InventoryPage from "./pages/InventoryPage.jsx";
@@ -13,6 +16,9 @@ export default function App() {
         <Routes>
             <Route element={<Layout />}>
 
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route element={<ProtectedRoute />}>
                 <Route
                     path="/"
                     element={<InventoryPage />}
@@ -22,6 +28,8 @@ export default function App() {
                     path="/legoSets/:id"
                     element={<LegoDetails />}
                 />
+
+                </Route>
 
                 <Route
                     path="/despre"

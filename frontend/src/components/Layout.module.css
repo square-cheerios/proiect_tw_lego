@@ -648,3 +648,8 @@
   border-color: rgba(255, 255, 255, 0.35);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
+
+/* Stage 11 */
+.user { font-weight: 750; padding: 8px 12px; overflow-wrap: anywhere; max-width: 100%; }
+.logout { border: 1px solid rgba(255,255,255,.65); background: rgba(255,255,255,.15); color: inherit; border-radius: 999px; padding: 10px 22px; font: inherit; font-weight: 650; cursor: pointer; }
+.logout:hover { background: rgba(255,255,255,.35); }

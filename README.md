@@ -741,3 +741,115 @@ This operation deletes all database changes and restores the twelve original LEG
 | S10-R7 | Docker Compose starts and resets the database | [docker-compose.yml](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/docker-compose.yml), [schema.sql](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/database/schema.sql) | Run docker compose down -v and docker compose up -d |
 | S10-R8 | README Stage 10 section and AI log | [README.md](https://github.com/square-cheerios/proiect_tw_lego/blob/main/README.md#stage-10-mariadb-and-full-crud), [etapa-10.md](https://github.com/square-cheerios/proiect_tw_lego/blob/79e5e14285e247e4e6fc17a01d445469d48b41bc/ai-log/etapa-10.md) | Read the documentation |
 | S10-R9 | Stage 10 implementation committed and pushed | [Stage 10 commit](https://github.com/square-cheerios/proiect_tw_lego/commit/79e5e14285e247e4e6fc17a01d445469d48b41bc) | Inspect GitHub commit history |
+
+## Stage 11: Authentication with JWT
+
+BrickStore now supports user registration, authentication and individual LEGO inventories. Every LEGO set belongs to a specific user, and all inventory operations require authentication.
+
+### Implemented features
+
+- User registration and login.
+- Password hashing using bcryptjs with a cost factor of 10.
+- JWT authentication with a two-hour token expiration.
+- JWT secret configured through environment variables.
+- Authentication middleware for protected API routes.
+- User ownership enforced through parameterized SQL queries.
+- Separate LEGO inventories for different users.
+- User ID obtained exclusively from the verified JWT.
+- React authentication context and protected routes.
+- Login and Register pages.
+- Session persistence after browser refresh.
+- Automatic logout when the API rejects an invalid or expired token.
+- Username and Logout button displayed in the application header.
+- Preservation of the existing CRUD functionality, design, image gallery and dark mode.
+
+### Authentication endpoints
+
+| Method | Endpoint | Description | Success status |
+|---|---|---|---|
+| POST | /auth/register | Create a user account | 201 |
+| POST | /auth/login | Authenticate a user | 200 |
+| GET | /auth/me | Retrieve the authenticated user | 200 |
+
+All five CRUD endpoints under /legoSets require a valid JWT provided through the Authorization: Bearer header.
+
+### Demo accounts
+
+| Name | Email | Password | Initial inventory |
+|---|---|---|---|
+| Ana Demo | ana@brickstore.local | parola123 | 6 LEGO sets |
+| Bogdan Demo | bogdan@brickstore.local | parola123 | 6 LEGO sets |
+
+These accounts are intended exclusively for development and testing.
+
+Newly registered users start with an empty inventory.
+
+### JWT configuration
+
+The backend/.env file requires the following additional environment variables:
+
+- JWT_SECRET: a randomly generated secret containing at least 32 characters.
+- JWT_EXPIRES_IN: 2h.
+
+Generate a secure secret from the backend directory:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+The actual secret must never be committed to GitHub.
+
+### Running the application
+
+Terminal 1 — Database:
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Wait until the database container becomes healthy.
+
+Terminal 2 — Backend:
+
+```powershell
+cd backend
+npm ci
+npm run dev
+```
+
+Terminal 3 — Frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+The application is available at http://localhost:5173.
+
+For a fresh installation, create the environment files from their corresponding .env.example files and configure the database credentials and JWT secret.
+
+When upgrading an existing Stage 10 database, reset the development database using docker compose down -v followed by docker compose up -d. This deletes existing database changes and initializes the Stage 11 demo accounts.
+
+### Security and testing
+
+- Passwords are stored exclusively as bcrypt hashes.
+- Password hashes are never returned to the frontend.
+- Incorrect passwords and unknown email addresses return the same HTTP 401 error.
+- Missing or invalid JWT tokens return HTTP 401.
+- Users can access only their own LEGO sets.
+- Reading, updating or deleting another user's LEGO set returns HTTP 404.
+- Client-provided user IDs are ignored.
+- Login sessions survive browser refresh.
+- Logout removes the stored authentication token.
+- Existing CRUD functionality remains operational.
+- ESLint and production build complete successfully.
+
+JWT tokens are stored in localStorage for simplicity, as permitted by the project requirements. Production applications may prefer secure HTTP-only cookies to reduce token exposure to client-side scripts.
+
+### Project Status
+
+- [x] Stage 1: Static HTML/CSS mockup
+- [x] Stage 2: JavaScript data logic
+- [x] Stage 3: Vite

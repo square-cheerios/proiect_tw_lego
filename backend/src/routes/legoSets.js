@@ -3,7 +3,7 @@ import { pool } from "../db.js";
 import { parseId, validateLegoSet } from "../validation.js";
 
 const router = Router();
-const DEMO_USER_ID = 1;
+// Ownership is determined exclusively by the verified JWT.
 const SELECT_LEGO = `
     SELECT l.id, l.category_id, l.name, l.setNumber, l.pieces, l.price,
            l.currency, l.\`condition\`, l.available, l.image, l.images,
@@ -22,8 +22,8 @@ function mapLego(row) {
         images: typeof row.images === "string" ? JSON.parse(row.images) : row.images
     };
 }
-async function getLego(id) {
-    const [rows] = await pool.execute(`${SELECT_LEGO} WHERE l.id = ? AND l.user_id = ?`, [id, DEMO_USER_ID]);
+async function getLego(id, userId) {
+    const [rows] = await pool.execute(`${SELECT_LEGO} WHERE l.id = ? AND l.user_id = ?`, [id, userId]);
     return rows.length ? mapLego(rows[0]) : null;
 }
 async function loadLego(req, res) {
@@ -32,7 +32,7 @@ async function loadLego(req, res) {
         res.status(400).json({ error: "Invalid LEGO set ID." });
         return null;
     }
-    const lego = await getLego(id);
+    const lego = await getLego(id, req.user.id);
     if (!lego) res.status(404).json({ error: "LEGO set not found." });
     return lego;
 }
@@ -53,7 +53,7 @@ async function resolveCategory(data) {
 }
 
 router.get("/", async (req, res) => {
-    const [rows] = await pool.execute(`${SELECT_LEGO} WHERE l.user_id = ? ORDER BY l.id ASC`, [DEMO_USER_ID]);
+    const [rows] = await pool.execute(`${SELECT_LEGO} WHERE l.user_id = ? ORDER BY l.id ASC`, [req.user.id]);
     res.json(rows.map(mapLego));
 });
 router.get("/:id", async (req, res) => {
@@ -68,9 +68,9 @@ router.post("/", async (req, res) => {
         `INSERT INTO legoSets
         (user_id, category_id, name, setNumber, pieces, price, currency, \`condition\`, available, image, images, description, instructionsUrl)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [DEMO_USER_ID, data.category_id ?? null, data.name, data.setNumber, data.pieces, data.price, data.currency, data.condition, data.available, data.image, JSON.stringify(data.images), data.description, data.instructionsUrl]
+        [req.user.id, data.category_id ?? null, data.name, data.setNumber, data.pieces, data.price, data.currency, data.condition, data.available, data.image, JSON.stringify(data.images), data.description, data.instructionsUrl]
     );
-    res.status(201).json(await getLego(result.insertId));
+    res.status(201).json(await getLego(result.insertId, req.user.id));
 });
 
 // Column names come only from this fixed server-side whitelist.
@@ -90,13 +90,13 @@ router.patch("/:id", async (req, res) => {
     if (!keys.length) return res.status(400).json({ error: "Nothing to update." });
     const assignments = keys.map((key) => `${PATCH_COLUMNS[key]} = ?`).join(", ");
     const values = keys.map((key) => key === "images" ? JSON.stringify(data[key]) : data[key]);
-    await pool.execute(`UPDATE legoSets SET ${assignments} WHERE id = ? AND user_id = ?`, [...values, lego.id, DEMO_USER_ID]);
-    res.json(await getLego(lego.id));
+    await pool.execute(`UPDATE legoSets SET ${assignments} WHERE id = ? AND user_id = ?`, [...values, lego.id, req.user.id]);
+    res.json(await getLego(lego.id, req.user.id));
 });
 router.delete("/:id", async (req, res) => {
     const lego = await loadLego(req, res);
     if (!lego) return;
-    await pool.execute("DELETE FROM legoSets WHERE id = ? AND user_id = ?", [lego.id, DEMO_USER_ID]);
+    await pool.execute("DELETE FROM legoSets WHERE id = ? AND user_id = ?", [lego.id, req.user.id]);
     res.status(204).end();
 });
 export default router;

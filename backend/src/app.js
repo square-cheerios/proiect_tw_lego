@@ -3,11 +3,15 @@ import cors from "cors";
 import legoSetsRouter from "./routes/legoSets.js";
 import categoriesRouter from "./routes/categories.js";
 
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
+
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "http://localhost:5173" }));
 app.use(express.json());
 app.get("/health", (req, res) => res.json({ status: "ok" }));
-app.use("/legoSets", legoSetsRouter);
+app.use("/auth", authRouter);
+app.use("/legoSets", requireAuth, legoSetsRouter);
 app.use("/categories", categoriesRouter);
 app.use((req, res) => res.status(404).json({ error: "Route not found." }));
 app.use((err, req, res, next) => {
