@@ -866,3 +866,138 @@ JWT tokens are stored in localStorage for simplicity, as permitted by the projec
 | S11-R7 | Refresh preserves the session and logout closes it | [AuthContext.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/d10cfe4a683a508164ab15ba0244797078c6ebc4/frontend/src/auth/AuthContext.jsx), [ProtectedRoute.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/d10cfe4a683a508164ab15ba0244797078c6ebc4/frontend/src/auth/ProtectedRoute.jsx), [api.js](https://github.com/square-cheerios/proiect_tw_lego/blob/d10cfe4a683a508164ab15ba0244797078c6ebc4/frontend/src/api.js), [Layout.jsx](https://github.com/square-cheerios/proiect_tw_lego/blob/d10cfe4a683a508164ab15ba0244797078c6ebc4/frontend/src/components/Layout.jsx) | Log in, refresh the page and log out |
 | S11-R8 | README Stage 11 section and AI log | [README.md](https://github.com/square-cheerios/proiect_tw_lego/blob/d10cfe4a683a508164ab15ba0244797078c6ebc4/README.md), [etapa-11.md](https://github.com/square-cheerios/proiect_tw_lego/blob/d10cfe4a683a508164ab15ba0244797078c6ebc4/ai-log/etapa-11.md) | Read the documentation |
 | S11-R9 | Stage 11 implementation committed and pushed | [Stage 11 commit](https://github.com/square-cheerios/proiect_tw_lego/commit/d10cfe4a683a508164ab15ba0244797078c6ebc4) | Inspect GitHub commit history |
+
+## Stage 12: Docker Compose
+
+BrickStore is now fully containerized using Docker Compose. The entire application can be built and started using a single command, without requiring a local Node.js or MariaDB installation.
+
+### Implemented features
+
+- Docker Compose configuration with three services: database, backend and frontend.
+- MariaDB 11.4 with persistent volume storage.
+- Backend container based on Node.js 22 Alpine.
+- Backend execution as a non-root user.
+- Database connection retry mechanism.
+- MariaDB healthcheck and controlled service startup order.
+- Multi-stage Docker build for the React frontend.
+- Production frontend served by Nginx.
+- React Router support through the Nginx try_files directive.
+- VITE_API_URL configured as a build argument.
+- Environment-based configuration for database credentials, JWT secret and published ports.
+- Internal Docker networking between the backend and database.
+- Database port isolated from the host.
+- Docker ignore files excluding local dependencies and sensitive environment files.
+- Preservation of all authentication, authorization and CRUD features from previous stages.
+
+### Application architecture
+
+| Service | Technology | Port |
+|---|---|---|
+| db | MariaDB 11.4 | 3306 (internal) |
+| backend | Node.js 22 and Express | 3001 |
+| frontend | React and Nginx | 8080 |
+
+### Prerequisites
+
+- Docker Desktop or Docker Engine with Docker Compose.
+- Git.
+
+A local Node.js or MariaDB installation is not required.
+
+### Quick start
+
+Clone the repository:
+
+```bash
+git clone https://github.com/square-cheerios/proiect_tw_lego.git
+cd proiect_tw_lego
+```
+
+Create the environment file.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+The example credentials and JWT secret are intended for local evaluation only. Replace them with secure values for any non-demo deployment.
+
+Build and start all services:
+
+```bash
+docker compose up --build -d
+```
+
+Check the container status:
+
+```bash
+docker compose ps
+```
+
+### Application URLs
+
+- Frontend: http://localhost:8080
+- Backend API: http://localhost:3001
+- Health endpoint: http://localhost:3001/health
+
+### Demo accounts
+
+| Name | Email | Password |
+|---|---|---|
+| Ana Demo | ana@brickstore.local | parola123 |
+| Bogdan Demo | bogdan@brickstore.local | parola123 |
+
+Each demonstration account has its own inventory.
+
+### Docker commands
+
+| Command | Description |
+|---|---|
+| docker compose up --build -d | Build and start all services |
+| docker compose up -d | Start existing services |
+| docker compose ps | Display container status |
+| docker compose logs -f backend | Display backend logs |
+| docker compose logs -f frontend | Display frontend logs |
+| docker compose down | Stop services while preserving data |
+| docker compose down -v | Stop services and permanently reset database data |
+
+### Testing results
+
+- Backend and frontend Docker images built successfully.
+- All three containers started successfully.
+- MariaDB healthcheck passed.
+- Frontend accessible on port 8080.
+- Authentication and inventory operations functional.
+- React Router detail pages support direct access and browser refresh.
+- Database data persists after stopping and restarting the Compose stack.
+
+### Security
+
+Database credentials and JWT configuration are managed using environment variables.
+
+The actual .env file is excluded from Git. The repository contains only .env.example with demonstration configuration values.
+
+The database is accessible through the internal Docker network and does not expose its port to the host.
+
+### Project Status
+
+- [x] Stage 1: Static HTML/CSS mockup
+- [x] Stage 2: JavaScript data logic
+- [x] Stage 3: Vite and React initialization
+- [x] Stage 4: React components
+- [x] Stage 5: React state and interactive inventory
+- [x] Stage 6: Mock REST API
+- [x] Stage 7: Form and validation
+- [x] Stage 8: Routing and detail page
+- [x] Stage 9: Own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: Authentication with JWT
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: Final presentation
