@@ -1001,3 +1001,16 @@ The database is accessible through the internal Docker network and does not expo
 - [x] Stage 11: Authentication with JWT
 - [x] Stage 12: Docker Compose
 - [ ] Stage 13: Final presentation
+
+### Stage 12 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S12-R1 | On a clean clone, Docker Compose builds and starts all three services | [docker-compose.yml](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/docker-compose.yml), [backend/Dockerfile](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/backend/Dockerfile), [frontend/Dockerfile](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/frontend/Dockerfile) | Clone repository, copy .env.example to .env and run docker compose up --build -d |
+| S12-R2 | Application opens on port 8080 and authentication works | [docker-compose.yml](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/docker-compose.yml) | Open localhost:8080 and log in |
+| S12-R3 | Refreshing a detail page does not return an Nginx 404 | [frontend/nginx.conf](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/frontend/nginx.conf) | Open /legoSets/1 and refresh |
+| S12-R4 | Data survives Docker Compose shutdown and restart | [docker-compose.yml](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/docker-compose.yml) | Create a LEGO set, run docker compose down and up -d, then check inventory |
+| S12-R5 | Repository contains .env.example but not .env | [.env.example](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/.env.example), [.gitignore](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/.gitignore) | Inspect repository file list |
+| S12-R6 | Both package-lock.json files are committed | [backend/package-lock.json](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/backend/package-lock.json), [frontend/package-lock.json](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/frontend/package-lock.json) | Inspect backend and frontend directories |
+| S12-R7 | README Stage 12 section and AI log | [README.md](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/README.md), [ai-log/etapa-12.md](https://github.com/square-cheerios/proiect_tw_lego/blob/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf/ai-log/etapa-12.md) | Read project documentation |
+| S12-R8 | Stage 12 implementation committed and pushed | [Stage 12 commit](https://github.com/square-cheerios/proiect_tw_lego/commit/3b6c4856fa97dd0c5e7944d99c6eadb6f311a0bf) | Inspect GitHub commit history |
